@@ -7,19 +7,14 @@ import { setTokens, setLoading, setError } from '@/store/slices/tokensSlice';
 import { TokenTable } from '@/components/organisms/TokenTable';
 import { TableTabs } from '@/components/organisms/TableTabs';
 import { TableFilters } from '@/components/organisms/TableFilters';
-import { MOCK_TOKENS, WEBSOCKET_CONFIG, TABLE_CONFIG } from '@/constants';
+import { TokenModal } from '@/components/organisms/TokenModal'; // ✅ Import at top
+import { MOCK_TOKENS, WEBSOCKET_CONFIG } from '@/constants';
 import { MockWebSocket } from '@/lib/mockWebSocket';
 import { Token } from '@/lib/types';
 
 // Mock API call
 const fetchTokens = async (): Promise<Token[]> => {
-  // Simulate API delay
   await new Promise((resolve) => setTimeout(resolve, 1000));
-  
-  // In production, this would be a real API call
-  // const response = await fetch('/api/tokens');
-  // return response.json();
-  
   return MOCK_TOKENS;
 };
 
@@ -27,25 +22,20 @@ export default function Home() {
   const dispatch = useDispatch();
   const mockWsRef = React.useRef<MockWebSocket | null>(null);
 
-  // Fetch tokens with React Query
   const { data: tokens, isLoading, error } = useQuery({
     queryKey: ['tokens'],
     queryFn: fetchTokens,
-    staleTime: 60 * 1000, // 1 minute
-    refetchInterval: 30 * 1000, // Refetch every 30 seconds
+    staleTime: 60 * 1000,
+    refetchInterval: 30 * 1000,
   });
 
-  // Initialize mock WebSocket for real-time updates
   React.useEffect(() => {
     if (tokens && tokens.length > 0) {
       dispatch(setTokens(tokens));
 
-      // Start mock WebSocket
       mockWsRef.current = new MockWebSocket(tokens, WEBSOCKET_CONFIG.UPDATE_INTERVAL);
       
       mockWsRef.current.start((message) => {
-        // This will be handled by the useWebSocket hook in production
-        // For now, we dispatch directly
         if (message.type === 'price_update') {
           dispatch({
             type: 'tokens/updateTokenPrice',
@@ -64,7 +54,6 @@ export default function Home() {
     };
   }, [tokens, dispatch]);
 
-  // Update loading and error states
   React.useEffect(() => {
     dispatch(setLoading(isLoading));
   }, [isLoading, dispatch]);
@@ -90,7 +79,6 @@ export default function Home() {
               </p>
             </div>
             
-            {/* Status Indicator */}
             <div className="flex items-center gap-2">
               <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
               <span className="text-sm text-slate-400">Live</span>
@@ -102,13 +90,8 @@ export default function Home() {
       {/* Main Content */}
       <div className="container mx-auto px-4 py-8">
         <div className="space-y-6">
-          {/* Tabs */}
           <TableTabs />
-
-          {/* Filters */}
           <TableFilters />
-
-          {/* Table */}
           <TokenTable />
         </div>
       </div>
@@ -134,6 +117,9 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* Modal - Place INSIDE return, before closing </main> */}
+      <TokenModal />
     </main>
   );
 }

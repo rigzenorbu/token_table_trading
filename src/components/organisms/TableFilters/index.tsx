@@ -101,7 +101,7 @@ const TableFilters: React.FC<TableFiltersProps> = ({ onFilterChange, className }
             </svg>
             Category
             {activeFilters.category?.length > 0 && (
-              <Badge variant="primary" size="sm">
+              <Badge variant="secondary" size="sm">
                 {activeFilters.category.length}
               </Badge>
             )}
